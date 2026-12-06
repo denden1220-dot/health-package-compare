@@ -9,7 +9,7 @@
 :root{
   --bg:#f3f6f4;--card:#ffffff;--fg:#17211d;--mut:#586861;--line:#d8e0db;
   --ta:#1f6f5c;--ta-soft:#dcefe8;--zx:#2a5d9a;--zx-soft:#dde9f7;--on:#ffffff;
-  --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --kw:8rem;--cw:8rem;--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0f1512;--card:#18211d;--fg:#e8efeb;--mut:#9fb0a8;--line:#2b3832;
@@ -50,22 +50,24 @@ details.pick[open]>summary{border-bottom:1px solid var(--line)}
 .opt[aria-pressed="true"] span::before{content:"✓ "}
 .df{margin-bottom:8px;display:flex;align-items:center;gap:8px;min-height:44px;font-size:1.0625rem;cursor:pointer}
 .df input{width:20px;height:20px}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.tw{overflow:auto;max-height:calc(100dvh - 24px);overscroll-behavior:contain;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:1.0625rem}
 th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere;line-height:1.45;min-width:0}
-th{vertical-align:bottom;border-bottom:2px solid var(--line);font-weight:700}
+th{position:sticky;top:0;z-index:2;background:var(--card);vertical-align:bottom;border-bottom:2px solid var(--line);font-weight:700}
 th small{display:block;font-size:.9375rem;font-weight:400}
 th.ta small{color:var(--ta)}th.zx small{color:var(--zx)}
 th .pr{display:block;font-weight:400;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 th a{display:inline-flex;align-items:center;min-height:44px;font-weight:400;font-size:1rem;color:var(--ta)}
 th.zx a{color:var(--zx)}
 td.k,th.k{position:sticky;left:0;background:var(--card);z-index:1;box-shadow:1px 0 0 var(--line);text-align:left;padding-left:10px;font-weight:500}
+th.k{z-index:3}
 tr.sec td{background:var(--bg);color:var(--mut);font-weight:700;text-align:left;font-size:.9375rem;padding:6px 10px}
 .ck{color:var(--ta);font-weight:700}.no{color:var(--mut)}.nr{color:var(--mut);font-size:.9375rem}
 .notice{margin:12px 0 0;padding:10px 12px 10px 28px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:.9375rem;color:var(--fg)}
 .note{color:var(--mut);font-size:.9375rem;margin:8px 0}
 .foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:.9375rem;text-wrap:pretty}
 .foot ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.foot a{color:var(--ta);display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:600px){:root{--kw:5.5rem;--cw:6.75rem}table{font-size:1rem}td.k,th.k{padding-left:8px}}
 @media (max-width:360px){.opts{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -76,7 +78,7 @@ tr.sec td{background:var(--bg);color:var(--mut);font-weight:700;text-align:left;
 <p class="lead">臺安醫院健診中心與臺北市立聯合醫院中興院區的套餐，可跨醫院挑最多 4 套並排（價格超過 NT$50,000 的不列）。只整理檢查項目，不建議該選哪一種。</p>
 <div class="bar"><span id="cnt"></span><button class="lk2" type="button" id="clr" hidden>清除</button></div>
 <div class="tags" id="tags"></div>
-<details class="pick" id="pick" open><summary>選套餐（點一下加入或移除）<span aria-hidden="true">▾</span></summary><div class="pbody" id="opts"></div></details>
+<details class="pick" id="pick"><summary><span>選套餐（點一下加入或移除）</span><span aria-hidden="true">▾</span></summary><div class="pbody" id="opts"></div></details>
 <label class="df"><input type="checkbox" id="diff"> 只顯示有差異的項目</label>
 <div class="tw" id="tw" tabindex="0" role="region" aria-label="套餐比較表，可左右捲動"><table id="tb"></table></div>
 <ul class="notice" id="notice"></ul>
@@ -102,10 +104,11 @@ function draw(){
  drawOpts();
  const T=$("#tb");
  $("#tw").hidden=!sel.length;
+ if(!sel.length)$("#pick").open=true;
  if(!sel.length){T.innerHTML="";T.style.minWidth="";return}
- T.style.minWidth=`calc(8rem + ${sel.length} * 8rem)`;
+ T.style.minWidth=`calc(var(--kw) + ${sel.length} * var(--cw))`;
  const diff=$("#diff").checked,same=v=>v.every(x=>x===v[0]);
- let h=`<colgroup><col style="width:8rem">${sel.map(()=>"<col>").join("")}</colgroup><thead><tr><th class="k"></th>${sel.map(i=>{const p=D.p[i];return `<th class="${p.h}"><small>${hn(p.h)}</small>${esc(p.n)}<span class="pr">${money(p.pr)}</span>${p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener">原文件 ↗</a>`:""}</th>`}).join("")}</tr></thead><tbody>`,pend=null;
+ let h=`<colgroup><col style="width:var(--kw)">${sel.map(()=>"<col>").join("")}</colgroup><thead><tr><th class="k"></th>${sel.map(i=>{const p=D.p[i];return `<th class="${p.h}"><small>${hn(p.h)}</small>${esc(p.n)}<span class="pr">${money(p.pr)}</span>${p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener">原文件 ↗</a>`:""}</th>`}).join("")}</tr></thead><tbody>`,pend=null;
  D.r.forEach(r=>{
   if(r[0]==="§"){pend=r[1];return}
   const v=sel.map(i=>r[1][i]);
